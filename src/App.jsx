@@ -163,10 +163,23 @@ function Icon({ name, size = 20 }) {
         <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
       </svg>
     );
+  if (name === "message")
+    return (
+      <svg {...common}>
+        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5a7.5 7.5 0 1 1 17-3Z" />
+        <path d="M8 11h8M8 14h5" />
+      </svg>
+    );
   if (name === "close")
     return (
       <svg {...common}>
         <path d="m18 6-12 12M6 6l12 12" />
+      </svg>
+    );
+  if (name === "check")
+    return (
+      <svg {...common}>
+        <path d="m5 12 4 4L19 6" />
       </svg>
     );
   if (name === "refresh")
@@ -245,6 +258,10 @@ function App() {
   const [profileMessage, setProfileMessage] = useState("");
   const [profileError, setProfileError] = useState("");
   const [profileBusy, setProfileBusy] = useState(false);
+  const [suggestionText, setSuggestionText] = useState("");
+  const [suggestionError, setSuggestionError] = useState("");
+  const [suggestionMessage, setSuggestionMessage] = useState("");
+  const [suggestionBusy, setSuggestionBusy] = useState(false);
   const time = (value) => formatTime(value, language);
   const day = (value, options) => formatDay(value, options, language);
 
@@ -589,6 +606,39 @@ function App() {
     }
   }
 
+  async function submitSuggestion(event) {
+    event.preventDefault();
+    const message = suggestionText.trim();
+    if (!message) {
+      setSuggestionError(t("Please enter a suggestion."));
+      return;
+    }
+
+    setSuggestionBusy(true);
+    setSuggestionError("");
+    setSuggestionMessage("");
+    try {
+      const { error } = await supabase.from("resident_suggestions").insert({
+        user_id: auth.session.user.id,
+        message,
+      });
+      if (error) {
+        setSuggestionError(error.message);
+        return;
+      }
+      setSuggestionText("");
+      setSuggestionMessage(t("Thanks! Your suggestion was sent."));
+    } catch (error) {
+      setSuggestionError(
+        error instanceof Error
+          ? error.message
+          : t("Couldn't send your suggestion."),
+      );
+    } finally {
+      setSuggestionBusy(false);
+    }
+  }
+
   function setBookingStartToNow() {
     const now = Temporal.Now.zonedDateTimeISO(BERLIN_TIME_ZONE)
       .add({ minutes: 1 })
@@ -923,15 +973,27 @@ function App() {
             {languageError}
           </p>
         )}
-        <p className="prototype-data-warning" role="note">
-          {auth.session.user.is_anonymous
-            ? t(
-                "This is an older anonymous account. Add an email and password in Profile to sign in on other devices without losing these bookings.",
-              )
-            : t(
-                "Shared schedule data is connected. Changes are saved to the development database and refreshed after each action.",
-              )}
-        </p>
+        <div
+          className={`connection-status${refreshError ? " is-error" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="connection-status-icon" aria-hidden="true">
+            <Icon name={refreshError ? "close" : "check"} size={13} />
+          </span>
+          <span>
+            {refreshError
+              ? t("Couldn't connect to the shared schedule. Try again later.")
+              : t("Shared schedule connected.")}
+          </span>
+        </div>
+        {auth.session.user.is_anonymous && (
+          <p className="prototype-data-warning" role="note">
+            {t(
+              "This is an older anonymous account. Add an email and password in Profile to sign in on other devices without losing these bookings.",
+            )}
+          </p>
+        )}
         {actionError && (
           <p className="booking-action-error" role="alert">
             {actionError}
@@ -1348,6 +1410,30 @@ function App() {
           )}
         </section>
 
+        {activeTab !== "bookings" && (
+          <section className="suggestion-section">
+            <button
+              type="button"
+              className="suggestion-entry"
+              onClick={() => {
+                setSuggestionText("");
+                setSuggestionError("");
+                setSuggestionMessage("");
+                setDialog({ suggestion: true });
+              }}
+            >
+              <span className="suggestion-entry-icon">
+                <Icon name="message" size={18} />
+              </span>
+              <span className="suggestion-entry-copy">
+                <strong>{t("Have an idea?")}</strong>
+                <small>{t("Send a suggestion")}</small>
+              </span>
+              <Icon name="chevron" size={18} />
+            </button>
+          </section>
+        )}
+
         {activeTab === "bookings" && (
           <section className="my-bookings-section">
             <div className="section-heading">
@@ -1557,16 +1643,7 @@ function App() {
                   placeholder={t("Enter your password again")}
                 />
               </>
-            ) : (
-              <p className="profile-placeholder profile-security-copy">
-                {t(
-                  "Signed in as {email}. Use “Forgot password?” on the sign-in screen if you need to change your password.",
-                  {
-                    email: auth.session.user.email,
-                  },
-                )}
-              </p>
-            )}
+            ) : null}
             {profileError && (
               <p className="form-error" role="alert">
                 {profileError}
@@ -1599,11 +1676,92 @@ function App() {
                 {t("Sign out")}
               </button>
             )}
+            {!auth.session.user.is_anonymous && (
+              <p className="profile-placeholder profile-security-copy">
+                {t(
+                  "Signed in as {email}. Use “Forgot password?” on the sign-in screen if you need to change your password.",
+                  {
+                    email: auth.session.user.email,
+                  },
+                )}
+              </p>
+            )}
           </form>
         </div>
       )}
 
-      {dialog && !dialog.profile && (
+      {dialog?.suggestion && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setDialog(null);
+          }}
+        >
+          <form
+            className="dialog suggestion-dialog"
+            onSubmit={submitSuggestion}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="suggestion-title"
+          >
+            <div className="dialog-header">
+              <div>
+                <p className="eyebrow">{t("Your feedback")}</p>
+                <h2 id="suggestion-title">{t("Send a suggestion")}</h2>
+              </div>
+              <button
+                type="button"
+                className="dialog-close"
+                onClick={() => setDialog(null)}
+                aria-label={t("Close")}
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <p className="suggestion-privacy">
+              {t(
+                "Only app administrators can view suggestions. Please don’t include passwords or sensitive personal information.",
+              )}
+            </p>
+            <label className="field-label" htmlFor="resident-suggestion">
+              {t("Your suggestion")}
+            </label>
+            <textarea
+              id="resident-suggestion"
+              maxLength={1000}
+              rows={5}
+              value={suggestionText}
+              onChange={(event) => setSuggestionText(event.target.value)}
+              placeholder={t("What could make the app better?")}
+              required
+            />
+            <span className="suggestion-character-count">
+              {suggestionText.length}/1000
+            </span>
+            {suggestionError && (
+              <p className="form-error" role="alert">
+                {suggestionError}
+              </p>
+            )}
+            {suggestionMessage && (
+              <p className="auth-success" role="status">
+                {suggestionMessage}
+              </p>
+            )}
+            <button
+              className="dialog-primary"
+              type="submit"
+              disabled={suggestionBusy}
+            >
+              {suggestionBusy
+                ? t("Sending…")
+                : t("Submit suggestion")}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {dialog && !dialog.profile && !dialog.suggestion && (
         <div
           className="modal-backdrop"
           onMouseDown={(event) => {

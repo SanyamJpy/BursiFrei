@@ -24,8 +24,9 @@ const translations = {
     "Loading your account": "Konto wird geladen",
     "This is an older anonymous account. Add an email and password in Profile to sign in on other devices without losing these bookings.":
       "Dieses ältere Konto ist nicht verknüpft. Füge unter Profil eine E-Mail-Adresse und ein Passwort hinzu, um dich auf anderen Geräten anzumelden und deine Buchungen zu behalten.",
-    "Shared schedule data is connected. Changes are saved to the development database and refreshed after each action.":
-      "Der gemeinsame Belegungsplan ist verbunden. Änderungen werden gespeichert und nach jeder Aktion aktualisiert.",
+    "Shared schedule connected.": "Gemeinsamer Belegungsplan verbunden.",
+    "Couldn't connect to the shared schedule. Try again later.":
+      "Verbindung zum gemeinsamen Belegungsplan fehlgeschlagen. Bitte versuche es später erneut.",
     "Enter the email address for this account.":
       "Gib die E-Mail-Adresse für dieses Konto ein.",
     "Use a password with at least 8 characters.":
@@ -198,6 +199,20 @@ const translations = {
     "Booking cancelled": "Buchung storniert",
     "Room freed early": "Raum vorzeitig freigegeben",
     "Booking update": "Buchungsänderung",
+    "Have an idea?": "Hast du eine Idee?",
+    "Send a suggestion": "Vorschlag senden",
+    "Your feedback": "Dein Feedback",
+    "Only app administrators can view suggestions. Please don’t include passwords or sensitive personal information.":
+      "Nur App-Administratoren können Vorschläge sehen. Bitte gib keine Passwörter oder vertraulichen persönlichen Informationen an.",
+    "Your suggestion": "Dein Vorschlag",
+    "What could make the app better?":
+      "Was könnte die App noch besser machen?",
+    "Please enter a suggestion.": "Bitte gib einen Vorschlag ein.",
+    "Thanks! Your suggestion was sent.":
+      "Danke! Dein Vorschlag wurde gesendet.",
+    "Couldn't send your suggestion.":
+      "Dein Vorschlag konnte nicht gesendet werden.",
+    "Submit suggestion": "Vorschlag absenden",
   },
 };
 
