@@ -36,14 +36,14 @@ const translations = {
     "Profile saved.": "Profil gespeichert.",
     "Couldn't save your profile.": "Profil konnte nicht gespeichert werden.",
     "Couldn't sign out.": "Abmeldung fehlgeschlagen.",
-    "Bookings can be made up to three weeks in advance.":
-      "Buchungen sind bis zu drei Wochen im Voraus möglich.",
+    "Bookings are available through {date}.":
+      "Buchungen sind bis einschließlich {date} möglich.",
     "That local time is ambiguous or skipped by the daylight-saving clock change. Choose a different time.":
       "Diese Uhrzeit ist wegen der Zeitumstellung doppeldeutig oder existiert nicht. Wähle eine andere Uhrzeit.",
     "Invalid booking time.": "Ungültige Buchungszeit.",
     "Choose a time later than now.": "Wähle eine spätere Uhrzeit.",
-    "Bookings must last no more than four hours.":
-      "Buchungen dürfen höchstens vier Stunden dauern.",
+    "Bookings must last no more than three hours.":
+      "Buchungen dürfen höchstens drei Stunden dauern.",
     "That room is already booked during this time. Try another time or room.":
       "Der Raum ist zu dieser Zeit bereits gebucht. Wähle eine andere Zeit oder einen anderen Raum.",
     "That room was just booked for this time. Choose another time or room.":
@@ -135,8 +135,8 @@ const translations = {
     Notes: "Hinweise",
     "Optional · visible to others": "Optional · für andere sichtbar",
     "Add a note or comment...": "Hinweis oder Kommentar hinzufügen …",
-    "Any time · up to 4 hours · overnight allowed · book up to 3 weeks ahead.":
-      "Flexible Uhrzeit · höchstens 4 Stunden · über Nacht möglich · bis zu 3 Wochen im Voraus buchbar.",
+    "Any time · up to 3 hours · overnight allowed. Next week opens Thursday.":
+      "Flexible Uhrzeit · höchstens 3 Stunden · über Nacht möglich. Die nächste Woche wird am Donnerstag freigeschaltet.",
     "Save changes": "Änderungen speichern",
     "Confirm booking": "Buchung bestätigen",
     Close: "Schließen",

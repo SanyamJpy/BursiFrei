@@ -207,7 +207,10 @@ function App() {
   const [currentTime, setCurrentTime] = useState(initialClockTime);
   const todayKey = berlinDateKey(currentTime);
   const today = berlinDateForDisplay(todayKey);
-  const maxBookingDate = dateKey(addDays(today, 21));
+  const isoWeekday = Temporal.PlainDate.from(todayKey).dayOfWeek;
+  const daysUntilBookingLimit =
+    isoWeekday >= 4 ? 14 - isoWeekday : 7 - isoWeekday;
+  const maxBookingDate = dateKey(addDays(today, daysUntilBookingLimit));
   const weekStart = addDays(
     today,
     -(Temporal.PlainDate.from(todayKey).dayOfWeek - 1),
@@ -595,7 +598,7 @@ function App() {
     let duration =
       oldEndHour * 60 + oldEndMinute - oldStartHour * 60 - oldStartMinute;
     if (duration <= 0) duration += 24 * 60;
-    if (duration <= 0 || duration > 4 * 60) duration = 60;
+    if (duration <= 0 || duration > 3 * 60) duration = 60;
     const end = now.add({ minutes: duration });
 
     setDialog((current) => ({
@@ -620,7 +623,15 @@ function App() {
     };
 
     if (next.date > maxBookingDate) {
-      setNotice(t("Bookings can be made up to three weeks in advance."));
+      setNotice(
+        t("Bookings are available through {date}.", {
+          date: day(berlinDateForDisplay(maxBookingDate), {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          }),
+        }),
+      );
       return;
     }
 
@@ -656,9 +667,9 @@ function App() {
       Number(startInstant.epochMilliseconds);
     if (
       durationMilliseconds <= 0 ||
-      durationMilliseconds > 4 * 60 * 60 * 1000
+      durationMilliseconds > 3 * 60 * 60 * 1000
     ) {
-      setNotice(t("Bookings must last no more than four hours."));
+      setNotice(t("Bookings must last no more than three hours."));
       return;
     }
 
@@ -1713,7 +1724,7 @@ function App() {
             <p className="form-hint">
               <Icon name="clock" size={15} />{" "}
               {t(
-                "Any time · up to 4 hours · overnight allowed · book up to 3 weeks ahead.",
+                "Any time · up to 3 hours · overnight allowed. Next week opens Thursday.",
               )}
             </p>
             {notice && (
