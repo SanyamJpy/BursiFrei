@@ -240,6 +240,10 @@ const translations = {
     "Bookings for {roomName}": "Buchungen für {roomName}",
     "No bookings scheduled for today.": "Für heute sind keine Buchungen geplant.",
     "Close booking details": "Buchungsdetails schließen",
+    "Quick access": "Schnellzugriff",
+    Updates: "Änderungen",
+    Schedule: "Zeitplan",
+    Guidelines: "Regeln",
   },
 };
 

@@ -336,6 +336,30 @@ function App() {
       );
   }
 
+  function scrollToRoomSection(id) {
+    window.requestAnimationFrame(() => {
+      document
+        .getElementById(id)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function openQuickAccessTarget(target) {
+    if (target === "updates") {
+      setUpdatesOpen(true);
+      scrollToRoomSection("booking-updates");
+    } else if (target === "today") {
+      setTodayOverviewOpen(true);
+      setSelectedOverviewBookingId(null);
+      refreshData();
+      scrollToRoomSection("today-overview-section");
+    } else if (target === "schedule") {
+      scrollToRoomSection("this-week");
+    } else {
+      setDialog({ guidelines: true });
+    }
+  }
+
   async function refreshData() {
     const hasCurrentData = dataUserId === auth.session?.user.id;
     setRefreshing(true);
@@ -1118,7 +1142,56 @@ function App() {
         </section>
 
         {activeTab !== "bookings" && (
+          <nav className="quick-access-panel" aria-label={t("Quick access")}>
+            <p className="quick-access-heading">{t("Quick access")}</p>
+            <div className="quick-access">
+              <button
+                type="button"
+                onClick={() => openQuickAccessTarget("updates")}
+                aria-label={t("Booking updates")}
+              >
+                <span className="quick-access-icon">
+                  <Icon name="calendar" size={18} />
+                </span>
+                <span>{t("Updates")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openQuickAccessTarget("today")}
+                aria-label={t("Today's overview")}
+              >
+                <span className="quick-access-icon">
+                  <Icon name="eye" size={18} />
+                </span>
+                <span>{t("Today")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openQuickAccessTarget("schedule")}
+                aria-label={t("Room schedule")}
+              >
+                <span className="quick-access-icon">
+                  <Icon name="list" size={18} />
+                </span>
+                <span>{t("Schedule")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => openQuickAccessTarget("guidelines")}
+                aria-label={t("Booking guidelines")}
+              >
+                <span className="quick-access-icon">
+                  <Icon name="check" size={18} />
+                </span>
+                <span>{t("Guidelines")}</span>
+              </button>
+            </div>
+          </nav>
+        )}
+
+        {activeTab !== "bookings" && (
           <section
+            id="today-overview-section"
             className={`today-overview-card${todayOverviewOpen ? " today-overview-expanded" : ""}`}
           >
             <button
@@ -1322,41 +1395,6 @@ function App() {
 
         <section
           className={
-            activeTab === "bookings" ? "rooms-content-hidden" : "day-section"
-          }
-          aria-label={t("Choose a day")}
-        >
-          <div className="section-heading">
-            <h2>{t("This week")}</h2>
-            <span className="month-label">
-              {day(currentDate, { month: "long", year: "numeric" })}
-            </span>
-          </div>
-          <div className="day-picker">
-            {week.map((date) => {
-              const key = dateKey(date);
-              const selected = key === selectedDate;
-              return (
-                <button
-                  className={`day-button${selected ? " is-selected" : ""}${key === todayKey ? " is-today" : ""}`}
-                  key={key}
-                  onClick={() => {
-                    setSelectedDate(key);
-                    setActiveTab("rooms");
-                  }}
-                  aria-pressed={selected}
-                >
-                  <span>{day(date, { weekday: "short" })}</span>
-                  <strong>{Number(key.slice(-2))}</strong>
-                  {key === todayKey && <i />}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section
-          className={
             activeTab === "bookings"
               ? "rooms-content-hidden"
               : "availability-section"
@@ -1437,6 +1475,42 @@ function App() {
                 {t("All rooms are booked right now. Check back soon.")}
               </p>
             )}
+          </div>
+        </section>
+
+        <section
+          className={
+            activeTab === "bookings" ? "rooms-content-hidden" : "day-section"
+          }
+          id="this-week"
+          aria-label={t("Choose a day")}
+        >
+          <div className="section-heading">
+            <h2>{t("This week")}</h2>
+            <span className="month-label">
+              {day(currentDate, { month: "long", year: "numeric" })}
+            </span>
+          </div>
+          <div className="day-picker">
+            {week.map((date) => {
+              const key = dateKey(date);
+              const selected = key === selectedDate;
+              return (
+                <button
+                  className={`day-button${selected ? " is-selected" : ""}${key === todayKey ? " is-today" : ""}`}
+                  key={key}
+                  onClick={() => {
+                    setSelectedDate(key);
+                    setActiveTab("rooms");
+                  }}
+                  aria-pressed={selected}
+                >
+                  <span>{day(date, { weekday: "short" })}</span>
+                  <strong>{Number(key.slice(-2))}</strong>
+                  {key === todayKey && <i />}
+                </button>
+              );
+            })}
           </div>
         </section>
 
@@ -1656,6 +1730,7 @@ function App() {
 
         <section
           className={`${activeTab === "bookings" ? "rooms-content-hidden" : "updates-card"}${updatesOpen ? " updates-expanded" : ""}`}
+          id="booking-updates"
         >
           <button
             className="updates-toggle"

@@ -198,9 +198,9 @@
 
 .welcome {
   display: flex;
-  min-height: 82px;
+  min-height: 68px;
   align-items: center;
-  padding: 13px 18px;
+  padding: 9px 16px;
   border-radius: 14px;
   background: var(--green-dark);
   color: white;
@@ -252,6 +252,63 @@
   font-size: 12px;
   line-height: 1.4;
   text-align: right;
+}
+
+.quick-access-panel {
+  margin: 14px 0 0;
+  padding: 10px 11px 9px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+
+.quick-access-heading {
+  margin: 0 0 8px;
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.quick-access {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.quick-access > button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 1px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.quick-access-icon {
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  border: 1px solid #e6e9e2;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 7px rgba(34, 50, 37, 0.06);
+  color: #527657;
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.quick-access > button:hover .quick-access-icon {
+  box-shadow: 0 4px 11px rgba(34, 50, 37, 0.11);
+  transform: translateY(-2px);
 }
 
 .today-overview-card {
@@ -1293,6 +1350,11 @@
   border: 1px solid var(--line);
   border-radius: 13px;
   background: white;
+  scroll-margin-top: 16px;
+}
+
+.schedule-section {
+  scroll-margin-top: 16px;
 }
 
 .updates-toggle {
@@ -2178,8 +2240,8 @@
   }
 
   .welcome {
-    min-height: 76px;
-    padding: 11px 13px;
+    min-height: 64px;
+    padding: 8px 13px;
   }
 
   .welcome > div {
