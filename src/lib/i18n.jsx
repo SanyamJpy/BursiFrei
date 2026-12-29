@@ -215,6 +215,31 @@ const translations = {
     "Couldn't send your suggestion.":
       "Dein Vorschlag konnte nicht gesendet werden.",
     "Submit suggestion": "Vorschlag absenden",
+    "Booking guidelines": "Buchungshinweise",
+    "A few things to know before booking":
+      "Das Wichtigste vor der Buchung",
+    "A few things to know": "Das Wichtigste",
+    "A booking can last a maximum of 3 hours.":
+      "Eine Buchung darf höchstens 3 Stunden dauern.",
+    "Room Ür 1 bookings must fit entirely between 9:00 AM and 10:00 PM (Berlin time).":
+      "Buchungen für Ür 1 müssen vollständig zwischen 09:00 und 22:00 Uhr liegen (Berliner Zeit).",
+    "Bookings are allowed this week and up to one calendar week ahead. The following week opens on Thursday, giving everyone a fair chance to book.":
+      "Buchungen sind für diese Woche und bis zu einer Kalenderwoche im Voraus möglich. Die folgende Woche wird am Donnerstag freigeschaltet, damit alle eine faire Chance auf eine Buchung haben.",
+    "Use each room responsibly and leave it clean for the next resident.":
+      "Bitte nutze jeden Raum verantwortungsvoll und hinterlasse ihn sauber für die nächste Person.",
+    "Daily booking time per person - not decided yet.":
+      "Tägliche Buchungszeit pro Person - noch nicht festgelegt.",
+    "If you no longer need your booking, please cancel it so someone else can use the room.":
+      "Wenn du deine Buchung nicht mehr benötigst, storniere sie bitte, damit jemand anderes den Raum nutzen kann.",
+    "Ür 1 bookings must fit between 9:00 AM and 10:00 PM (Berlin time). Up to 3 hours.":
+      "Buchungen für Ür 1 müssen vollständig zwischen 09:00 und 22:00 Uhr liegen (Berliner Zeit). Maximal 3 Stunden.",
+    "Got it": "Verstanden",
+    "Today's overview": "Tagesübersicht",
+    "Today's room overview timeline":
+      "Zeitleiste für die heutige Raumübersicht",
+    "Bookings for {roomName}": "Buchungen für {roomName}",
+    "No bookings scheduled for today.": "Für heute sind keine Buchungen geplant.",
+    "Close booking details": "Buchungsdetails schließen",
   },
 };
 

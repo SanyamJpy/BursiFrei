@@ -34,6 +34,15 @@ const formatTime = (time, language = "en") => {
     },
   );
 };
+const formatHourLabel = (hour) => `${pad(hour % 24)}:00`;
+const getDisplayInitials = (name) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toLocaleUpperCase())
+    .join("");
 const formatDuration = (start, end, language = "en") => {
   const [startHour, startMinute] = start.split(":").map(Number);
   const [endHour, endMinute] = end.split(":").map(Number);
@@ -48,6 +57,18 @@ const formatDay = (date, options, language = "en") =>
   date.toLocaleDateString(localeFor(language), { ...options, timeZone: "UTC" });
 const formatBookingClockRange = (booking, language = "en") =>
   `${formatTime(booking.start, language)} – ${formatTime(booking.end, language)}${
+    booking.endDate !== booking.date
+      ? ` (+${formatDay(
+          berlinDateForDisplay(booking.endDate),
+          {
+            weekday: "short",
+          },
+          language,
+        )})`
+      : ""
+  }`;
+const format24HourBookingRange = (booking, language = "en") =>
+  `${booking.start}–${booking.end}${
     booking.endDate !== booking.date
       ? ` (+${formatDay(
           berlinDateForDisplay(booking.endDate),
@@ -94,6 +115,19 @@ const formatUpdateAge = (createdAt, currentTime, language, t) => {
 
 const updateRetentionMs = 24 * 60 * 60 * 1000;
 const ROOM_ONE_ID = "room-1";
+const overviewStartMinute = 6 * 60;
+const overviewEndMinute = 24 * 60;
+const overviewDurationMinutes = overviewEndMinute - overviewStartMinute;
+const overviewHourMarks = Array.from(
+  { length: overviewDurationMinutes / 60 + 1 },
+  (_, index) => overviewStartMinute + index * 60,
+);
+const overviewRoomColors = [
+  { background: "#e8f1e5", border: "#b9d1b3", text: "#4b744b" },
+  { background: "#fff0df", border: "#e9c99f", text: "#95672f" },
+  { background: "#e8edf7", border: "#bdcbe2", text: "#586f99" },
+  { background: "#f2e8f2", border: "#d8bfd8", text: "#805f80" },
+];
 const scheduleHours = Array.from({ length: 24 }, (_, hour) => hour);
 const fullDayHourHeight = 52;
 
@@ -125,6 +159,12 @@ function Icon({ name, size = 20 }) {
         <path d="m8 10 4 4 4-4" />
       </svg>
     );
+  if (name === "arrow-right")
+    return (
+      <svg {...common}>
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </svg>
+    );
   if (name === "clock")
     return (
       <svg {...common}>
@@ -144,6 +184,13 @@ function Icon({ name, size = 20 }) {
       <svg {...common}>
         <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
         <path d="M8 3v4M16 3v4M3.5 10h17" />
+      </svg>
+    );
+  if (name === "eye")
+    return (
+      <svg {...common}>
+        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="2.5" />
       </svg>
     );
   if (name === "home")
@@ -248,6 +295,9 @@ function App() {
   const [actionError, setActionError] = useState("");
   const [activeTab, setActiveTab] = useState("rooms");
   const [updatesOpen, setUpdatesOpen] = useState(false);
+  const [todayOverviewOpen, setTodayOverviewOpen] = useState(false);
+  const [selectedOverviewBookingId, setSelectedOverviewBookingId] =
+    useState(null);
   const [fullDayOpen, setFullDayOpen] = useState(false);
   const fullDayGridRef = useRef(null);
   const [dialog, setDialog] = useState(null);
@@ -941,6 +991,34 @@ function App() {
     Temporal.Instant.fromEpochMilliseconds(currentTime).toZonedDateTimeISO(
       BERLIN_TIME_ZONE,
     );
+  const todayOverviewBookings = bookings.flatMap((booking) => {
+    if (booking.date > todayKey || booking.endDate < todayKey) return [];
+
+    const startMinute =
+      booking.date < todayKey
+        ? 0
+        : Number(booking.start.slice(0, 2)) * 60 +
+          Number(booking.start.slice(3, 5));
+    const endMinute =
+      booking.endDate > todayKey
+        ? overviewEndMinute
+        : Number(booking.end.slice(0, 2)) * 60 +
+          Number(booking.end.slice(3, 5));
+    const visibleStart = Math.max(startMinute, overviewStartMinute);
+    const visibleEnd = Math.min(endMinute, overviewEndMinute);
+
+    return visibleEnd > visibleStart
+      ? [{ ...booking, visibleStart, visibleEnd }]
+      : [];
+  });
+  const selectedOverviewBooking = todayOverviewBookings.find(
+    (booking) => booking.id === selectedOverviewBookingId,
+  );
+  const currentMinute = currentBerlin.hour * 60 + currentBerlin.minute;
+  const currentTimePosition =
+    ((currentMinute - overviewStartMinute) / overviewDurationMinutes) * 100;
+  const currentTimeInOverview =
+    currentMinute >= overviewStartMinute && currentMinute <= overviewEndMinute;
 
   return (
     <div className="app-shell">
@@ -1038,6 +1116,209 @@ function App() {
             </p>
           </div>
         </section>
+
+        {activeTab !== "bookings" && (
+          <section
+            className={`today-overview-card${todayOverviewOpen ? " today-overview-expanded" : ""}`}
+          >
+            <button
+              type="button"
+              className="today-overview-toggle"
+              onClick={() => {
+                const shouldOpen = !todayOverviewOpen;
+                setTodayOverviewOpen(shouldOpen);
+                if (shouldOpen) refreshData();
+                else setSelectedOverviewBookingId(null);
+              }}
+              aria-expanded={todayOverviewOpen}
+              aria-controls="today-room-overview"
+            >
+              <span className="today-overview-icon">
+                <Icon name="eye" size={18} />
+              </span>
+              <span className="today-overview-copy">
+                <strong>{t("Today's overview")}</strong>
+              </span>
+              <Icon name="chevron" size={18} />
+            </button>
+            {todayOverviewOpen && (
+              <div className="today-overview-panel" id="today-room-overview">
+                <div className="today-overview-legend">
+                  <span className="today-now-key">
+                    <i aria-hidden="true" />
+                    {t("Now")}
+                  </span>
+                </div>
+                {selectedOverviewBooking && (
+                  <div className="today-booking-popover" role="status">
+                    <span className="today-booking-popover-avatar">
+                      {getDisplayInitials(
+                        selectedOverviewBooking.name || t("Resident"),
+                      )}
+                    </span>
+                    <span className="today-booking-popover-copy">
+                      <strong>
+                        {selectedOverviewBooking.name || t("Resident")}
+                      </strong>
+                      <small>
+                        {format24HourBookingRange(
+                          selectedOverviewBooking,
+                          language,
+                        )}
+                      </small>
+                    </span>
+                    <button
+                      type="button"
+                      className="today-booking-popover-close"
+                      onClick={() => setSelectedOverviewBookingId(null)}
+                      aria-label={t("Close booking details")}
+                    >
+                      <Icon name="close" size={15} />
+                    </button>
+                  </div>
+                )}
+                <div
+                  className="today-overview-scroll"
+                  role="region"
+                  aria-label={t("Today's room overview timeline")}
+                  tabIndex={0}
+                >
+                  <div className="today-overview-grid">
+                    <div className="today-overview-room-heading">
+                      {t("Rooms")}
+                    </div>
+                    <div className="today-overview-axis">
+                      {overviewHourMarks.map((minute, index) => {
+                        const hour = Math.floor(minute / 60);
+                        const minuteOfHour = minute % 60;
+                        const position =
+                          (index / (overviewHourMarks.length - 1)) * 100;
+                        return (
+                          <span
+                            className={`today-overview-tick${minuteOfHour === 0 ? " is-hour" : ""}`}
+                            key={minute}
+                            style={{ left: `${position}%` }}
+                          >
+                            {minuteOfHour === 0 && (
+                              <span
+                                className={`today-overview-tick-label${index === overviewHourMarks.length - 1 ? " is-last" : ""}`}
+                              >
+                                {formatHourLabel(hour)}
+                              </span>
+                            )}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    {rooms.map((room, roomIndex) => {
+                      const roomBookings = todayOverviewBookings.filter(
+                        (booking) => booking.roomId === room.id,
+                      );
+                      const color =
+                        overviewRoomColors[
+                          roomIndex % overviewRoomColors.length
+                        ];
+                      return (
+                        <div
+                          className="today-overview-row"
+                          key={room.id}
+                          style={{
+                            "--overview-booking-background": color.background,
+                            "--overview-booking-border": color.border,
+                            "--overview-booking-text": color.text,
+                          }}
+                        >
+                          <div
+                            className="today-overview-room"
+                            title={room.name}
+                          >
+                            {room.name}
+                          </div>
+                          <div
+                            className="today-overview-track"
+                            role="group"
+                            aria-label={t("Bookings for {roomName}", {
+                              roomName: room.name,
+                            })}
+                          >
+                            {overviewHourMarks.map((minute, index) => (
+                              <span
+                                className={`today-overview-gridline${minute % 60 === 0 ? " is-hour" : ""}`}
+                                key={minute}
+                                style={{
+                                  left: `${(index / (overviewHourMarks.length - 1)) * 100}%`,
+                                }}
+                                aria-hidden="true"
+                              />
+                            ))}
+                            {roomBookings.map((booking) => {
+                              const left =
+                                ((booking.visibleStart - overviewStartMinute) /
+                                  overviewDurationMinutes) *
+                                100;
+                              const width =
+                                ((booking.visibleEnd - booking.visibleStart) /
+                                  overviewDurationMinutes) *
+                                100;
+                              const displayName =
+                                booking.name || t("Resident");
+                              const bookingLabel = `${displayName}: ${format24HourBookingRange(booking, language)}`;
+                              const isSelected =
+                                booking.id === selectedOverviewBookingId;
+                              return (
+                                <button
+                                  type="button"
+                                  className={`today-overview-booking${isSelected ? " is-selected" : ""}`}
+                                  key={booking.id}
+                                  style={{
+                                    left: `${left}%`,
+                                    width: `${width}%`,
+                                  }}
+                                  onClick={() =>
+                                    setSelectedOverviewBookingId((current) =>
+                                      current === booking.id
+                                        ? null
+                                        : booking.id,
+                                    )
+                                  }
+                                  aria-pressed={isSelected}
+                                  title={bookingLabel}
+                                  aria-label={bookingLabel}
+                                >
+                                  {booking.visibleEnd - booking.visibleStart >=
+                                    30 && (
+                                    <span
+                                      className="today-overview-initials"
+                                      aria-hidden="true"
+                                    >
+                                      {getDisplayInitials(displayName)}
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                            {currentTimeInOverview && (
+                              <span
+                                className="today-overview-now-line"
+                                style={{ left: `${currentTimePosition}%` }}
+                                aria-hidden="true"
+                              />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+                {todayOverviewBookings.length === 0 && (
+                  <p className="today-overview-empty">
+                    {t("No bookings scheduled for today.")}
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+        )}
 
         <section
           className={
@@ -1433,6 +1714,25 @@ function App() {
         </section>
 
         {activeTab !== "bookings" && (
+          <section className="guidelines-section">
+            <button
+              type="button"
+              className="guidelines-entry"
+              onClick={() => setDialog({ guidelines: true })}
+            >
+              <span className="guidelines-entry-icon">
+                <Icon name="home" size={18} />
+              </span>
+              <span className="guidelines-entry-copy">
+                <strong>{t("Booking guidelines")}</strong>
+                <small>{t("A few things to know before booking")}</small>
+              </span>
+              <Icon name="arrow-right" size={18} />
+            </button>
+          </section>
+        )}
+
+        {activeTab !== "bookings" && (
           <section className="suggestion-section">
             <button
               type="button"
@@ -1451,7 +1751,7 @@ function App() {
                 <strong>{t("Have an idea?")}</strong>
                 <small>{t("Send a suggestion")}</small>
               </span>
-              <Icon name="chevron" size={18} />
+              <Icon name="arrow-right" size={18} />
             </button>
           </section>
         )}
@@ -1783,7 +2083,69 @@ function App() {
         </div>
       )}
 
-      {dialog && !dialog.profile && !dialog.suggestion && (
+      {dialog?.guidelines && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setDialog(null);
+          }}
+        >
+          <section
+            className="dialog guidelines-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="guidelines-title"
+          >
+            <div className="dialog-header">
+              <div>
+                <p className="eyebrow">{t("A few things to know")}</p>
+                <h2 id="guidelines-title">{t("Booking guidelines")}</h2>
+              </div>
+              <button
+                type="button"
+                className="dialog-close"
+                onClick={() => setDialog(null)}
+                aria-label={t("Close")}
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <ol className="guidelines-list">
+              <li>{t("A booking can last a maximum of 3 hours.")}</li>
+              <li>
+                {t(
+                  "Room Ür 1 bookings must fit entirely between 9:00 AM and 10:00 PM (Berlin time).",
+                )}
+              </li>
+              <li>
+                {t(
+                  "Bookings are allowed this week and up to one calendar week ahead. The following week opens on Thursday, giving everyone a fair chance to book.",
+                )}
+              </li>
+              <li>
+                {t(
+                  "Use each room responsibly and leave it clean for the next resident.",
+                )}
+              </li>
+              <li>{t("Daily booking time per person - not decided yet.")}</li>
+              <li>
+                {t(
+                  "If you no longer need your booking, please cancel it so someone else can use the room.",
+                )}
+              </li>
+            </ol>
+            <button
+              className="dialog-primary"
+              type="button"
+              onClick={() => setDialog(null)}
+            >
+              {t("Got it")}
+            </button>
+          </section>
+        </div>
+      )}
+
+      {dialog && !dialog.profile && !dialog.suggestion && !dialog.guidelines && (
         <div
           className="modal-backdrop"
           onMouseDown={(event) => {
@@ -1920,9 +2282,13 @@ function App() {
             />
             <p className="form-hint">
               <Icon name="clock" size={15} />{" "}
-              {t(
-                "Any time · up to 3 hours · overnight allowed. Next week opens Thursday.",
-              )}
+              {dialog.roomId === ROOM_ONE_ID
+                ? t(
+                    "Ür 1 bookings must fit between 9:00 AM and 10:00 PM (Berlin time). Up to 3 hours.",
+                  )
+                : t(
+                    "Any time · up to 3 hours · overnight allowed. Next week opens Thursday.",
+                  )}
             </p>
             {notice && (
               <p className="form-error" role="alert">
@@ -1943,7 +2309,7 @@ function App() {
             </button>
           </form>
         </div>
-      )}
+        )}
     </div>
   );
 }
