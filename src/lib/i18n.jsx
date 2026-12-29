@@ -45,6 +45,8 @@ const translations = {
     "Choose a time later than now.": "Wähle eine spätere Uhrzeit.",
     "Bookings must last no more than three hours.":
       "Buchungen dürfen höchstens drei Stunden dauern.",
+    "Ür 1 bookings must start at or after 9:00 AM and end by 10:00 PM (Berlin time).":
+      "Buchungen für Ür 1 müssen um 09:00 Uhr oder später beginnen und spätestens um 22:00 Uhr enden (Berliner Zeit).",
     "That room is already booked during this time. Try another time or room.":
       "Der Raum ist zu dieser Zeit bereits gebucht. Wähle eine andere Zeit oder einen anderen Raum.",
     "That room was just booked for this time. Choose another time or room.":

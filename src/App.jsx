@@ -93,6 +93,7 @@ const formatUpdateAge = (createdAt, currentTime, language, t) => {
 };
 
 const updateRetentionMs = 24 * 60 * 60 * 1000;
+const ROOM_ONE_ID = "room-1";
 const scheduleHours = Array.from({ length: 24 }, (_, hour) => hour);
 const fullDayHourHeight = 52;
 
@@ -495,10 +496,11 @@ function App() {
   ].filter((group) => group.bookings.length > 0);
 
   function openBooking(booking = null) {
+    const roomId = booking?.roomId ?? selectedRoom;
     let nextStart = Temporal.Now.zonedDateTimeISO(BERLIN_TIME_ZONE)
       .with({ minute: 0, second: 0, millisecond: 0, microsecond: 0 })
       .add({ hours: 1 });
-    if (nextStart.hour >= 23) {
+    if (nextStart.hour >= (roomId === ROOM_ONE_ID ? 22 : 23)) {
       nextStart = nextStart.add({ days: 1 }).with({ hour: 9 });
     }
     const defaultStart = nextStart.toPlainTime().toString({
@@ -511,7 +513,7 @@ function App() {
     const useNextHour = !booking && requestedDate === todayKey;
     setDialog({
       id: booking?.id ?? null,
-      roomId: booking?.roomId ?? selectedRoom,
+      roomId,
       date:
         booking?.date ??
         (useNextHour ? nextStart.toPlainDate().toString() : requestedDate),
@@ -705,6 +707,26 @@ function App() {
         error instanceof Error ? error.message : t("Invalid booking time."),
       );
       return;
+    }
+
+    if (next.roomId === ROOM_ONE_ID) {
+      const localStart = startInstant.toZonedDateTimeISO(BERLIN_TIME_ZONE);
+      const localEnd = endInstant.toZonedDateTimeISO(BERLIN_TIME_ZONE);
+      const startMinuteOfDay = localStart.hour * 60 + localStart.minute;
+      const endMinuteOfDay = localEnd.hour * 60 + localEnd.minute;
+      if (
+        localStart.toPlainDate().toString() !==
+          localEnd.toPlainDate().toString() ||
+        startMinuteOfDay < 9 * 60 ||
+        endMinuteOfDay > 22 * 60
+      ) {
+        setNotice(
+          t(
+            "Ür 1 bookings must start at or after 9:00 AM and end by 10:00 PM (Berlin time).",
+          ),
+        );
+        return;
+      }
     }
 
     const now = Temporal.Now.instant();
@@ -1791,7 +1813,13 @@ function App() {
             <select
               id="booking-room"
               name="roomId"
-              defaultValue={dialog.roomId}
+              value={dialog.roomId}
+              onChange={(event) =>
+                setDialog((current) => ({
+                  ...current,
+                  roomId: event.target.value,
+                }))
+              }
             >
               {rooms.map((room) => (
                 <option key={room.id} value={room.id}>
@@ -1800,6 +1828,13 @@ function App() {
                 </option>
               ))}
             </select>
+            {dialog.roomId === ROOM_ONE_ID && (
+              <p className="form-hint">
+                {t(
+                  "Ür 1 bookings must start at or after 9:00 AM and end by 10:00 PM (Berlin time).",
+                )}
+              </p>
+            )}
             <label className="field-label" htmlFor="booking-date">
               {t("Day")}
             </label>
@@ -1836,6 +1871,8 @@ function App() {
                   id="booking-start"
                   name="start"
                   type="time"
+                  min={dialog.roomId === ROOM_ONE_ID ? "09:00" : undefined}
+                  max={dialog.roomId === ROOM_ONE_ID ? "21:59" : undefined}
                   value={dialog.start}
                   onChange={(event) =>
                     setDialog((current) => ({
@@ -1854,6 +1891,8 @@ function App() {
                   id="booking-end"
                   name="end"
                   type="time"
+                  min={dialog.roomId === ROOM_ONE_ID ? "09:00" : undefined}
+                  max={dialog.roomId === ROOM_ONE_ID ? "22:00" : undefined}
                   value={dialog.end}
                   onChange={(event) =>
                     setDialog((current) => ({
