@@ -32,6 +32,9 @@ const translations = {
     "Use a password with at least 8 characters.":
       "Verwende ein Passwort mit mindestens 8 Zeichen.",
     "The passwords don't match.": "Die Passwörter stimmen nicht überein.",
+    "Check your inbox": "Prüfe deinen Posteingang",
+    "We sent a confirmation email to the address you entered. Verify it before signing in. If you don't see it, check your spam or junk folder.":
+      "Wir haben eine Bestätigungs-E-Mail an die angegebene Adresse gesendet. Bestätige deine E-Mail-Adresse, bevor du dich anmeldest. Falls du die E-Mail nicht findest, prüfe bitte auch deinen Spam- oder Junk-Ordner.",
     "Your existing account and bookings are now linked to these credentials. Check your email to verify the address.":
       "Dein bestehendes Konto und deine Buchungen sind jetzt mit diesen Zugangsdaten verknüpft. Bestätige deine E-Mail-Adresse über den Link in deinem Postfach.",
     "Profile saved.": "Profil gespeichert.",

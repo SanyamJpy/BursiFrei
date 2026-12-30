@@ -130,7 +130,7 @@ export function AuthGate({ auth }) {
           setConfirmPassword("");
           setMessage(
             t(
-              "Account created. Check your email and verify the address, then sign in with your email and password.",
+              "We sent a confirmation email to the address you entered. Verify it before signing in. If you don't see it, check your spam or junk folder.",
             ),
           );
         }
@@ -173,9 +173,10 @@ export function AuthGate({ auth }) {
               </p>
             )}
             {message && (
-              <p className="auth-success" role="status">
-                {message}
-              </p>
+              <div className="auth-confirmation-notice" role="status">
+                <strong>{t("Check your inbox")}</strong>
+                <p>{message}</p>
+              </div>
             )}
             <button className="dialog-primary" type="submit" disabled={busy}>
               {busy ? t("Creating account…") : t("Create account")}
