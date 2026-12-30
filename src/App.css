@@ -541,15 +541,6 @@
   font-weight: 700;
 }
 
-.today-overview-room::before {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border-radius: 50%;
-  background: var(--overview-booking-text);
-  content: "";
-}
-
 .today-overview-track {
   position: relative;
   min-height: 47px;
@@ -581,15 +572,21 @@
   justify-content: center;
   overflow: hidden;
   padding: 0;
-  border: 1px solid var(--overview-booking-border);
+  border: 1px solid #b9d1b3;
   border-radius: 10px;
-  background: var(--overview-booking-background);
-  color: var(--overview-booking-text);
+  background: #e8f1e5;
+  color: #4b744b;
   box-shadow: 0 1px 3px rgba(34, 50, 37, 0.08);
   cursor: pointer;
   transition:
     filter 120ms ease,
     box-shadow 120ms ease;
+}
+
+.today-overview-booking.is-mine {
+  border-color: #dfc79f;
+  background: #f8f4ec;
+  color: #987b4d;
 }
 
 .today-overview-booking:hover {
@@ -600,7 +597,7 @@
   z-index: 4;
   box-shadow:
     0 0 0 2px white,
-    0 0 0 4px var(--overview-booking-text);
+    0 0 0 4px currentColor;
 }
 
 .today-overview-initials {
@@ -610,11 +607,15 @@
   flex: 0 0 14px;
   place-items: center;
   border-radius: 50%;
-  background: var(--overview-booking-text);
+  background: #4b744b;
   color: white;
   font-size: 7px;
   font-weight: 750;
   line-height: 1;
+}
+
+.today-overview-initials.is-mine {
+  background: #987b4d;
 }
 
 .today-overview-now-line {

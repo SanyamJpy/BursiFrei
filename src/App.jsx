@@ -28,8 +28,9 @@ const formatTime = (time, language = "en") => {
   return new Date(Date.UTC(2000, 0, 1, hours, minutes)).toLocaleTimeString(
     localeFor(language),
     {
-      hour: language === "de" ? "2-digit" : "numeric",
+      hour: "2-digit",
       minute: "2-digit",
+      hourCycle: "h23",
       timeZone: "UTC",
     },
   );
@@ -122,12 +123,6 @@ const overviewHourMarks = Array.from(
   { length: overviewDurationMinutes / 60 + 1 },
   (_, index) => overviewStartMinute + index * 60,
 );
-const overviewRoomColors = [
-  { background: "#e8f1e5", border: "#b9d1b3", text: "#4b744b" },
-  { background: "#fff0df", border: "#e9c99f", text: "#95672f" },
-  { background: "#e8edf7", border: "#bdcbe2", text: "#586f99" },
-  { background: "#f2e8f2", border: "#d8bfd8", text: "#805f80" },
-];
 const scheduleHours = Array.from({ length: 24 }, (_, hour) => hour);
 const fullDayHourHeight = 52;
 
@@ -724,7 +719,7 @@ function App() {
     let duration =
       oldEndHour * 60 + oldEndMinute - oldStartHour * 60 - oldStartMinute;
     if (duration <= 0) duration += 24 * 60;
-    if (duration <= 0 || duration > 3 * 60) duration = 60;
+    if (duration <= 0 || duration > 2 * 60) duration = 60;
     const end = now.add({ minutes: duration });
 
     setDialog((current) => ({
@@ -811,12 +806,54 @@ function App() {
     const durationMilliseconds =
       Number(endInstant.epochMilliseconds) -
       Number(startInstant.epochMilliseconds);
-    if (
-      durationMilliseconds <= 0 ||
-      durationMilliseconds > 3 * 60 * 60 * 1000
-    ) {
-      setNotice(t("Bookings must last no more than three hours."));
+    if (durationMilliseconds <= 0 || durationMilliseconds > 2 * 60 * 60 * 1000) {
+      setNotice(t("Bookings can last no more than two hours."));
       return;
+    }
+
+    let quotaDate = next.date;
+    while (quotaDate <= endDate) {
+      const dayStart = Number(berlinStartOfDay(quotaDate).epochMilliseconds);
+      const dayEnd = Number(
+        berlinStartOfDay(addBerlinDays(quotaDate, 1)).epochMilliseconds,
+      );
+      const proposedTime =
+        Math.max(
+          0,
+          Math.min(Number(endInstant.epochMilliseconds), dayEnd) -
+            Math.max(Number(startInstant.epochMilliseconds), dayStart),
+        );
+      const existingTime = bookings.reduce((total, booking) => {
+        if (
+          !booking.mine ||
+          booking.roomId !== next.roomId ||
+          booking.id === next.id
+        ) {
+          return total;
+        }
+
+        const existingStart = Number(
+          Temporal.Instant.from(booking.startsAt).epochMilliseconds,
+        );
+        const existingEnd = Number(
+          Temporal.Instant.from(booking.endsAt).epochMilliseconds,
+        );
+        return (
+          total +
+          Math.max(
+            0,
+            Math.min(existingEnd, dayEnd) - Math.max(existingStart, dayStart),
+          )
+        );
+      }, 0);
+
+      if (proposedTime + existingTime > 2 * 60 * 60 * 1000) {
+        setNotice(
+          t("You've reached the two-hour daily limit for this room."),
+        );
+        return;
+      }
+      quotaDate = addBerlinDays(quotaDate, 1);
     }
 
     const overlaps = bookings.some(
@@ -862,14 +899,28 @@ function App() {
             },
       );
       if (error) {
-        setNotice(
-          error.code === "23P01" ||
-            error.message.includes("bookings_no_overlapping_room_reservations")
-            ? t(
-                "That room was just booked for this time. Choose another time or room.",
+        if (error.message.includes("longer than two hours")) {
+          setNotice(t("Bookings can last no more than two hours."));
+        } else if (error.message.includes("two-hour daily booking limit")) {
+          setNotice(
+            t("You've reached the two-hour daily limit for this room."),
+          );
+        } else if (error.message.includes("already started")) {
+          setNotice(
+            t("A booking can't be cancelled after it starts. End it instead."),
+          );
+        } else {
+          setNotice(
+            error.code === "23P01" ||
+              error.message.includes(
+                "bookings_no_overlapping_room_reservations",
               )
-            : error.message,
-        );
+              ? t(
+                  "That room was just booked for this time. Choose another time or room.",
+                )
+              : error.message,
+          );
+        }
         return;
       }
       await refreshData();
@@ -1283,24 +1334,12 @@ function App() {
                         );
                       })}
                     </div>
-                    {rooms.map((room, roomIndex) => {
+                    {rooms.map((room) => {
                       const roomBookings = todayOverviewBookings.filter(
                         (booking) => booking.roomId === room.id,
                       );
-                      const color =
-                        overviewRoomColors[
-                          roomIndex % overviewRoomColors.length
-                        ];
                       return (
-                        <div
-                          className="today-overview-row"
-                          key={room.id}
-                          style={{
-                            "--overview-booking-background": color.background,
-                            "--overview-booking-border": color.border,
-                            "--overview-booking-text": color.text,
-                          }}
-                        >
+                        <div className="today-overview-row" key={room.id}>
                           <div
                             className="today-overview-room"
                             title={room.name}
@@ -1338,10 +1377,11 @@ function App() {
                               const bookingLabel = `${displayName}: ${format24HourBookingRange(booking, language)}`;
                               const isSelected =
                                 booking.id === selectedOverviewBookingId;
+                              const isMine = booking.mine;
                               return (
                                 <button
                                   type="button"
-                                  className={`today-overview-booking${isSelected ? " is-selected" : ""}`}
+                                  className={`today-overview-booking${isMine ? " is-mine" : ""}${isSelected ? " is-selected" : ""}`}
                                   key={booking.id}
                                   style={{
                                     left: `${left}%`,
@@ -1361,7 +1401,7 @@ function App() {
                                   {booking.visibleEnd - booking.visibleStart >=
                                     30 && (
                                     <span
-                                      className="today-overview-initials"
+                                      className={`today-overview-initials${isMine ? " is-mine" : ""}`}
                                       aria-hidden="true"
                                     >
                                       {getDisplayInitials(displayName)}
@@ -1427,6 +1467,7 @@ function App() {
                     {
                       hour: "2-digit",
                       minute: "2-digit",
+                      hourCycle: "h23",
                       timeZone: BERLIN_TIME_ZONE,
                     },
                   )}
@@ -1884,13 +1925,15 @@ function App() {
                             >
                               {t("Edit")}
                             </button>
-                            <button
-                              onClick={() => cancelBooking(booking)}
-                              className="text-button cancel-button"
-                              disabled={mutationLoading}
-                            >
-                              {t("Cancel")}
-                            </button>
+                            {!isBookingInProgress(booking) && (
+                              <button
+                                onClick={() => cancelBooking(booking)}
+                                className="text-button cancel-button"
+                                disabled={mutationLoading}
+                              >
+                                {t("Cancel")}
+                              </button>
+                            )}
                             {isBookingInProgress(booking) && (
                               <button
                                 onClick={() => freeBookingNow(booking)}
@@ -2186,7 +2229,11 @@ function App() {
               </button>
             </div>
             <ol className="guidelines-list">
-              <li>{t("A booking can last a maximum of 3 hours.")}</li>
+              <li>
+                {t(
+                  "A booking can last a maximum of 2 hours, with up to 2 hours per room each day.",
+                )}
+              </li>
               <li>
                 {t(
                   "Room Ür 1 bookings must fit entirely between 9:00 AM and 10:00 PM (Berlin time).",
@@ -2202,7 +2249,7 @@ function App() {
                   "Use each room responsibly and leave it clean for the next resident.",
                 )}
               </li>
-              <li>{t("Daily booking time per person - not decided yet.")}</li>
+              <li>{t("The daily limit is 2 hours per person, per room.")}</li>
               <li>
                 {t(
                   "If you no longer need your booking, please cancel it so someone else can use the room.",
@@ -2359,10 +2406,10 @@ function App() {
               <Icon name="clock" size={15} />{" "}
               {dialog.roomId === ROOM_ONE_ID
                 ? t(
-                    "Ür 1 bookings must fit between 9:00 AM and 10:00 PM (Berlin time). Up to 3 hours.",
+                    "Ür 1 bookings must fit between 9:00 AM and 10:00 PM (Berlin time). Maximum 2 hours per booking and 2 hours per day in this room.",
                   )
                 : t(
-                    "Any time · up to 3 hours · overnight allowed. Next week opens Thursday.",
+                    "Up to 2 hours per booking and 2 hours per room each day · overnight allowed. Next week opens Thursday.",
                   )}
             </p>
             {notice && (

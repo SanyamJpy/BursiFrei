@@ -43,8 +43,12 @@ const translations = {
       "Diese Uhrzeit ist wegen der Zeitumstellung doppeldeutig oder existiert nicht. Wähle eine andere Uhrzeit.",
     "Invalid booking time.": "Ungültige Buchungszeit.",
     "Choose a time later than now.": "Wähle eine spätere Uhrzeit.",
-    "Bookings must last no more than three hours.":
-      "Buchungen dürfen höchstens drei Stunden dauern.",
+    "Bookings can last no more than two hours.":
+      "Buchungen dürfen höchstens zwei Stunden dauern.",
+    "You've reached the two-hour daily limit for this room.":
+      "Du hast die tägliche Buchungsgrenze von zwei Stunden für diesen Raum erreicht.",
+    "A booking can't be cancelled after it starts. End it instead.":
+      "Eine begonnene Buchung kann nicht storniert werden. Beende sie stattdessen.",
     "Ür 1 bookings must start at or after 9:00 AM and end by 10:00 PM (Berlin time).":
       "Buchungen für Ür 1 müssen um 09:00 Uhr oder später beginnen und spätestens um 22:00 Uhr enden (Berliner Zeit).",
     "That room is already booked during this time. Try another time or room.":
@@ -138,8 +142,8 @@ const translations = {
     Notes: "Hinweise",
     "Optional · visible to others": "Optional · für andere sichtbar",
     "Add a note or comment...": "Hinweis oder Kommentar hinzufügen …",
-    "Any time · up to 3 hours · overnight allowed. Next week opens Thursday.":
-      "Flexible Uhrzeit · höchstens 3 Stunden · über Nacht möglich. Die nächste Woche wird am Donnerstag freigeschaltet.",
+    "Up to 2 hours per booking and 2 hours per room each day · overnight allowed. Next week opens Thursday.":
+      "Bis zu 2 Stunden pro Buchung und 2 Stunden pro Raum und Tag · über Nacht möglich. Die nächste Woche wird am Donnerstag freigeschaltet.",
     "Save changes": "Änderungen speichern",
     "Confirm booking": "Buchung bestätigen",
     Close: "Schließen",
@@ -219,20 +223,20 @@ const translations = {
     "A few things to know before booking":
       "Das Wichtigste vor der Buchung",
     "A few things to know": "Das Wichtigste",
-    "A booking can last a maximum of 3 hours.":
-      "Eine Buchung darf höchstens 3 Stunden dauern.",
+    "A booking can last a maximum of 2 hours, with up to 2 hours per room each day.":
+      "Eine Buchung darf höchstens 2 Stunden dauern, mit bis zu 2 Stunden pro Raum und Tag.",
     "Room Ür 1 bookings must fit entirely between 9:00 AM and 10:00 PM (Berlin time).":
       "Buchungen für Ür 1 müssen vollständig zwischen 09:00 und 22:00 Uhr liegen (Berliner Zeit).",
     "Bookings are allowed this week and up to one calendar week ahead. The following week opens on Thursday, giving everyone a fair chance to book.":
       "Buchungen sind für diese Woche und bis zu einer Kalenderwoche im Voraus möglich. Die folgende Woche wird am Donnerstag freigeschaltet, damit alle eine faire Chance auf eine Buchung haben.",
     "Use each room responsibly and leave it clean for the next resident.":
       "Bitte nutze jeden Raum verantwortungsvoll und hinterlasse ihn sauber für die nächste Person.",
-    "Daily booking time per person - not decided yet.":
-      "Tägliche Buchungszeit pro Person - noch nicht festgelegt.",
+    "The daily limit is 2 hours per person, per room.":
+      "Die tägliche Buchungszeit ist auf 2 Stunden pro Person und Raum begrenzt.",
     "If you no longer need your booking, please cancel it so someone else can use the room.":
       "Wenn du deine Buchung nicht mehr benötigst, storniere sie bitte, damit jemand anderes den Raum nutzen kann.",
-    "Ür 1 bookings must fit between 9:00 AM and 10:00 PM (Berlin time). Up to 3 hours.":
-      "Buchungen für Ür 1 müssen vollständig zwischen 09:00 und 22:00 Uhr liegen (Berliner Zeit). Maximal 3 Stunden.",
+    "Ür 1 bookings must fit between 9:00 AM and 10:00 PM (Berlin time). Maximum 2 hours per booking and 2 hours per day in this room.":
+      "Buchungen für Ür 1 müssen vollständig zwischen 09:00 und 22:00 Uhr liegen (Berliner Zeit). Maximal 2 Stunden pro Buchung und 2 Stunden pro Tag in diesem Raum.",
     "Got it": "Verstanden",
     "Today's overview": "Tagesübersicht",
     "Today's room overview timeline":
