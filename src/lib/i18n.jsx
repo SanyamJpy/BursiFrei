@@ -142,8 +142,8 @@ const translations = {
     Notes: "Hinweise",
     "Optional · visible to others": "Optional · für andere sichtbar",
     "Add a note or comment...": "Hinweis oder Kommentar hinzufügen …",
-    "Up to 2 hours per booking and 2 hours per room each day · overnight allowed. Next week opens Thursday.":
-      "Bis zu 2 Stunden pro Buchung und 2 Stunden pro Raum und Tag · über Nacht möglich. Die nächste Woche wird am Donnerstag freigeschaltet.",
+    "Up to 2 hours per booking and 2 hours per room each day · overnight allowed. Next week's matching day opens at 12:00 PM.":
+      "Bis zu 2 Stunden pro Buchung und 2 Stunden pro Raum und Tag · über Nacht möglich. Der entsprechende Tag der nächsten Woche wird um 12:00 Uhr freigeschaltet.",
     "Save changes": "Änderungen speichern",
     "Confirm booking": "Buchung bestätigen",
     Close: "Schließen",
@@ -227,8 +227,8 @@ const translations = {
       "Eine Buchung darf höchstens 2 Stunden dauern, mit bis zu 2 Stunden pro Raum und Tag.",
     "Room Ür 1 bookings must fit entirely between 9:00 AM and 10:00 PM (Berlin time).":
       "Buchungen für Ür 1 müssen vollständig zwischen 09:00 und 22:00 Uhr liegen (Berliner Zeit).",
-    "Bookings are allowed this week and up to one calendar week ahead. The following week opens on Thursday, giving everyone a fair chance to book.":
-      "Buchungen sind für diese Woche und bis zu einer Kalenderwoche im Voraus möglich. Die folgende Woche wird am Donnerstag freigeschaltet, damit alle eine faire Chance auf eine Buchung haben.",
+    "This week is open for booking. Each day at 12:00 PM, the matching day next week opens, giving everyone a fair chance to plan.":
+      "Diese Woche ist zur Buchung freigegeben. Jeden Tag um 12:00 Uhr wird der entsprechende Tag der nächsten Woche freigeschaltet, damit alle fair planen können.",
     "Use each room responsibly and leave it clean for the next resident.":
       "Bitte nutze jeden Raum verantwortungsvoll und hinterlasse ihn sauber für die nächste Person.",
     "The daily limit is 2 hours per person, per room.":

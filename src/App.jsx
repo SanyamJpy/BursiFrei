@@ -263,10 +263,15 @@ function App() {
   const [currentTime, setCurrentTime] = useState(initialClockTime);
   const todayKey = berlinDateKey(currentTime);
   const today = berlinDateForDisplay(todayKey);
-  const isoWeekday = Temporal.PlainDate.from(todayKey).dayOfWeek;
-  const daysUntilBookingLimit =
-    isoWeekday >= 4 ? 14 - isoWeekday : 7 - isoWeekday;
-  const maxBookingDate = dateKey(addDays(today, daysUntilBookingLimit));
+  const currentBerlin =
+    Temporal.Instant.fromEpochMilliseconds(currentTime).toZonedDateTimeISO(
+      BERLIN_TIME_ZONE,
+    );
+  const afterNoon = currentBerlin.hour >= 12;
+  const maxBookingDate = addBerlinDays(
+    todayKey,
+    afterNoon ? 7 : 6,
+  );
   const weekStart = addDays(
     today,
     -(Temporal.PlainDate.from(todayKey).dayOfWeek - 1),
@@ -452,6 +457,28 @@ function App() {
 
     return () => window.clearInterval(intervalId);
   }, []);
+
+  useEffect(() => {
+    const now = Temporal.Now.zonedDateTimeISO(BERLIN_TIME_ZONE);
+    const todayNoon = now.with({
+      hour: 12,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
+      microsecond: 0,
+    });
+    const nextUnlock =
+      now.hour >= 12 ? todayNoon.add({ days: 1 }) : todayNoon;
+    const delay = Math.max(
+      0,
+      Number(nextUnlock.epochMilliseconds) - Date.now(),
+    );
+    const timeoutId = window.setTimeout(
+      () => setCurrentTime(Date.now()),
+      delay,
+    );
+    return () => window.clearTimeout(timeoutId);
+  }, [todayKey, afterNoon]);
 
   useEffect(() => {
     if (!fullDayOpen || !fullDayGridRef.current) return;
@@ -1062,10 +1089,6 @@ function App() {
   }
 
   const selectedRoomInfo = rooms.find((room) => room.id === selectedRoom);
-  const currentBerlin =
-    Temporal.Instant.fromEpochMilliseconds(currentTime).toZonedDateTimeISO(
-      BERLIN_TIME_ZONE,
-    );
   const todayOverviewBookings = bookings.flatMap((booking) => {
     if (booking.date > todayKey || booking.endDate < todayKey) return [];
 
@@ -2241,7 +2264,7 @@ function App() {
               </li>
               <li>
                 {t(
-                  "Bookings are allowed this week and up to one calendar week ahead. The following week opens on Thursday, giving everyone a fair chance to book.",
+                  "This week is open for booking. Each day at 12:00 PM, the matching day next week opens, giving everyone a fair chance to plan.",
                 )}
               </li>
               <li>
@@ -2404,13 +2427,9 @@ function App() {
             />
             <p className="form-hint">
               <Icon name="clock" size={15} />{" "}
-              {dialog.roomId === ROOM_ONE_ID
-                ? t(
-                    "Ür 1 bookings must fit between 9:00 AM and 10:00 PM (Berlin time). Maximum 2 hours per booking and 2 hours per day in this room.",
-                  )
-                : t(
-                    "Up to 2 hours per booking and 2 hours per room each day · overnight allowed. Next week opens Thursday.",
-                  )}
+              {t(
+                "Up to 2 hours per booking and 2 hours per room each day · overnight allowed. Next week's matching day opens at 12:00 PM.",
+              )}
             </p>
             {notice && (
               <p className="form-error" role="alert">
