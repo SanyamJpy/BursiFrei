@@ -267,6 +267,11 @@ function App() {
     Temporal.Instant.fromEpochMilliseconds(currentTime).toZonedDateTimeISO(
       BERLIN_TIME_ZONE,
     );
+  const overviewNowMinute = currentBerlin.hour * 60 + currentBerlin.minute;
+  const overviewNowVisible =
+    overviewNowMinute >= overviewStartMinute &&
+    overviewNowMinute <= overviewEndMinute;
+  const todayOverviewNowMinuteRef = useRef(overviewNowMinute);
   const afterNoon = currentBerlin.hour >= 12;
   const maxBookingDate = addBerlinDays(
     todayKey,
@@ -300,6 +305,7 @@ function App() {
     useState(null);
   const [fullDayOpen, setFullDayOpen] = useState(false);
   const fullDayGridRef = useRef(null);
+  const todayOverviewScrollRef = useRef(null);
   const [dialog, setDialog] = useState(null);
   const [notice, setNotice] = useState("");
   const [profileName, setProfileName] = useState("");
@@ -492,6 +498,37 @@ function App() {
         : 0;
     fullDayGridRef.current.scrollTop = Math.max(0, scrollToNow);
   }, [fullDayOpen, selectedDate, currentTime]);
+
+  useEffect(() => {
+    todayOverviewNowMinuteRef.current = overviewNowMinute;
+  }, [overviewNowMinute]);
+
+  useEffect(() => {
+    const scroll = todayOverviewScrollRef.current;
+    if (
+      !todayOverviewOpen ||
+      activeTab === "bookings" ||
+      !scroll ||
+      !overviewNowVisible
+    ) {
+      return;
+    }
+
+    const currentMinute = todayOverviewNowMinuteRef.current;
+    const roomColumnWidth =
+      scroll.firstElementChild?.getBoundingClientRect().width ?? 78;
+    const timelineWidth = scroll.scrollWidth - roomColumnWidth;
+    const nowPosition =
+      roomColumnWidth +
+      ((currentMinute - overviewStartMinute) / overviewDurationMinutes) *
+        timelineWidth;
+    const viewportCenter = (scroll.clientWidth + roomColumnWidth) / 2;
+    const maxScroll = Math.max(0, scroll.scrollWidth - scroll.clientWidth);
+    scroll.scrollLeft = Math.min(
+      maxScroll,
+      Math.max(0, nowPosition - viewportCenter),
+    );
+  }, [todayOverviewOpen, activeTab, overviewNowVisible]);
 
   if (
     auth.recoveryMode ||
@@ -1338,6 +1375,7 @@ function App() {
                   </div>
                 )}
                 <div
+                  ref={todayOverviewScrollRef}
                   className="today-overview-scroll"
                   role="region"
                   aria-label={t("Today's room overview timeline")}
@@ -1475,6 +1513,7 @@ function App() {
               ? "rooms-content-hidden"
               : "availability-section"
           }
+          id="free-right-now"
         >
           <div className="section-heading">
             <div>
@@ -1530,6 +1569,7 @@ function App() {
                       setSelectedRoom(room.id);
                       setSelectedDate(todayKey);
                       setActiveTab("rooms");
+                      scrollToRoomSection("free-right-now");
                     }}
                   >
                     <span className={`room-icon room-color-${index + 1}`}>
