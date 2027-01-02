@@ -874,9 +874,15 @@ function App() {
         );
       }, 0);
 
-      if (proposedTime + existingTime > 2 * 60 * 60 * 1000) {
+      const dailyLimitMilliseconds =
+        next.roomId === ROOM_ONE_ID ? 4 * 60 * 60 * 1000 : 2 * 60 * 60 * 1000;
+      if (proposedTime + existingTime > dailyLimitMilliseconds) {
         setNotice(
-          t("You've reached the two-hour daily limit for this room."),
+          t(
+            next.roomId === ROOM_ONE_ID
+              ? "You've reached the four-hour daily limit for Ür 1."
+              : "You've reached the two-hour daily limit for this room.",
+          ),
         );
         return;
       }
@@ -928,9 +934,16 @@ function App() {
       if (error) {
         if (error.message.includes("longer than two hours")) {
           setNotice(t("Bookings can last no more than two hours."));
-        } else if (error.message.includes("two-hour daily booking limit")) {
+        } else if (
+          error.message.includes("two-hour daily booking limit") ||
+          error.message.includes("four-hour daily booking limit")
+        ) {
           setNotice(
-            t("You've reached the two-hour daily limit for this room."),
+            t(
+              error.message.includes("four-hour daily booking limit")
+                ? "You've reached the four-hour daily limit for Ür 1."
+                : "You've reached the two-hour daily limit for this room.",
+            ),
           );
         } else if (error.message.includes("already started")) {
           setNotice(
@@ -2254,7 +2267,7 @@ function App() {
             <ol className="guidelines-list">
               <li>
                 {t(
-                  "A booking can last a maximum of 2 hours, with up to 2 hours per room each day.",
+                  "Each booking can last up to 2 hours. The daily limit is 4 hours per person in Ür 1 and 2 hours per person in each other room.",
                 )}
               </li>
               <li>
@@ -2272,7 +2285,6 @@ function App() {
                   "Use each room responsibly and leave it clean for the next resident.",
                 )}
               </li>
-              <li>{t("The daily limit is 2 hours per person, per room.")}</li>
               <li>
                 {t(
                   "If you no longer need your booking, please cancel it so someone else can use the room.",
@@ -2428,7 +2440,7 @@ function App() {
             <p className="form-hint">
               <Icon name="clock" size={15} />{" "}
               {t(
-                "Up to 2 hours per booking and 2 hours per room each day · overnight allowed. Next week's matching day opens at 12:00 PM.",
+                "Up to 2 hours per booking; daily limit is 4 hours in Ür 1 and 2 hours in each other room · overnight allowed. Next week's matching day opens at 12:00 PM.",
               )}
             </p>
             {notice && (

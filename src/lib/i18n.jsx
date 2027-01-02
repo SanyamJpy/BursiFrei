@@ -50,6 +50,8 @@ const translations = {
       "Buchungen dürfen höchstens zwei Stunden dauern.",
     "You've reached the two-hour daily limit for this room.":
       "Du hast die tägliche Buchungsgrenze von zwei Stunden für diesen Raum erreicht.",
+    "You've reached the four-hour daily limit for Ür 1.":
+      "Du hast die tägliche Buchungsgrenze von vier Stunden für Ür 1 erreicht.",
     "A booking can't be cancelled after it starts. End it instead.":
       "Eine begonnene Buchung kann nicht storniert werden. Beende sie stattdessen.",
     "Ür 1 bookings must start at or after 9:00 AM and end by 10:00 PM (Berlin time).":
@@ -145,8 +147,8 @@ const translations = {
     Notes: "Hinweise",
     "Optional · visible to others": "Optional · für andere sichtbar",
     "Add a note or comment...": "Hinweis oder Kommentar hinzufügen …",
-    "Up to 2 hours per booking and 2 hours per room each day · overnight allowed. Next week's matching day opens at 12:00 PM.":
-      "Bis zu 2 Stunden pro Buchung und 2 Stunden pro Raum und Tag · über Nacht möglich. Der entsprechende Tag der nächsten Woche wird um 12:00 Uhr freigeschaltet.",
+    "Up to 2 hours per booking; daily limit is 4 hours in Ür 1 and 2 hours in each other room · overnight allowed. Next week's matching day opens at 12:00 PM.":
+      "Bis zu 2 Stunden pro Buchung; tägliche Grenze: 4 Stunden in Ür 1 und 2 Stunden in jedem anderen Raum · über Nacht möglich. Der entsprechende Tag der nächsten Woche wird um 12:00 Uhr freigeschaltet.",
     "Save changes": "Änderungen speichern",
     "Confirm booking": "Buchung bestätigen",
     Close: "Schließen",
@@ -226,20 +228,16 @@ const translations = {
     "A few things to know before booking":
       "Das Wichtigste vor der Buchung",
     "A few things to know": "Das Wichtigste",
-    "A booking can last a maximum of 2 hours, with up to 2 hours per room each day.":
-      "Eine Buchung darf höchstens 2 Stunden dauern, mit bis zu 2 Stunden pro Raum und Tag.",
+    "Each booking can last up to 2 hours. The daily limit is 4 hours per person in Ür 1 and 2 hours per person in each other room.":
+      "Jede Buchung darf höchstens 2 Stunden dauern. Die tägliche Grenze beträgt 4 Stunden pro Person in Ür 1 und 2 Stunden pro Person in jedem anderen Raum.",
     "Room Ür 1 bookings must fit entirely between 9:00 AM and 10:00 PM (Berlin time).":
       "Buchungen für Ür 1 müssen vollständig zwischen 09:00 und 22:00 Uhr liegen (Berliner Zeit).",
     "This week is open for booking. Each day at 12:00 PM, the matching day next week opens, giving everyone a fair chance to plan.":
       "Diese Woche ist zur Buchung freigegeben. Jeden Tag um 12:00 Uhr wird der entsprechende Tag der nächsten Woche freigeschaltet, damit alle fair planen können.",
     "Use each room responsibly and leave it clean for the next resident.":
       "Bitte nutze jeden Raum verantwortungsvoll und hinterlasse ihn sauber für die nächste Person.",
-    "The daily limit is 2 hours per person, per room.":
-      "Die tägliche Buchungszeit ist auf 2 Stunden pro Person und Raum begrenzt.",
     "If you no longer need your booking, please cancel it so someone else can use the room.":
       "Wenn du deine Buchung nicht mehr benötigst, storniere sie bitte, damit jemand anderes den Raum nutzen kann.",
-    "Ür 1 bookings must fit between 9:00 AM and 10:00 PM (Berlin time). Maximum 2 hours per booking and 2 hours per day in this room.":
-      "Buchungen für Ür 1 müssen vollständig zwischen 09:00 und 22:00 Uhr liegen (Berliner Zeit). Maximal 2 Stunden pro Buchung und 2 Stunden pro Tag in diesem Raum.",
     "Got it": "Verstanden",
     "Today's overview": "Tagesübersicht",
     "Today's room overview timeline":
